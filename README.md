@@ -1,22 +1,67 @@
-# Nava Invite — Full-Stack Dockerized Platform (v2)
+# Nava Invite
 
-پلتفرم یکپارچه دعوت‌نامه آنلاین **نوا (Nava Invite)** شامل:
-- **هویت بصری کامل عمومی (Public Identity):** صفحه لندینگ، گالری ۱۰ قالب با فیلترهای استاندارد، ۶ نمونه کامل، سازنده تعاملی دعوت‌نامه (ویرایش متن، تایپوگرافی، پالت رنگی، گالری تصاویر، مدیریت بخش‌ها)، پیش‌نمایش زنده موبایل و دسکتاپ، و صفحه عمومی مهمان با ثبت RSVP واقعی.
-- **فونت لوکال ایران‌یکان (IRANYekan) بدون وابستگی به CDN:** کافی است فایل‌های فونت (`IRANYekanWebRegular.woff2`، `IRANYekanWebMedium.woff2`، `IRANYekanWebBold.woff2`، `IRANYekanWebExtraBold.woff2`، `IRANYekanWebBlack.woff2`) را در پوشه `frontend/public/fonts/` قرار دهید.
-- **ورود و ثبت‌نام استاندارد (Standard Auth):** احراز هویت JWT، ثبت‌نام کاربر جدید، ورود سریع دمو، و تفکیک نقش `USER` و `ADMIN`.
-- **داشبورد کاربر و ادمین:** اتصال کامل با REST API استاندارد و کوئری‌های فیلتردار، صفحه‌بندی و دیتابیس PostgreSQL + Prisma.
+پلتفرم ساخت و انتشار دعوت‌نامه آنلاین با رابط React، API مبتنی بر Express و پایگاه داده PostgreSQL از طریق Prisma.
 
-## راه‌اندازی سریع با Docker
+## اجزای پروژه
 
-1. فایل‌های فونت ایران‌یکان را داخل `frontend/public/fonts/` کپی کنید (راهنمای نام فایل‌ها در `frontend/public/fonts/README.txt` موجود است).
-2. دستور زیر را اجرا کنید:
+- `frontend/`: رابط React و Vite؛ فونت‌های ایران‌یکان به‌صورت local در `public/fonts`.
+- `backend/`: REST API، احراز هویت JWT و دسترسی داده با Prisma.
+- `docker-compose.yml`: اجرای مستقل سرویس‌ها در شبکه داخلی Docker.
+
+## پیش‌نیازها
+
+- Node.js 20 یا بالاتر
+- PostgreSQL 16
+- Docker Engine و Docker Compose Plugin (برای اجرای Compose)
+
+## راه‌اندازی با Docker Compose
+
+1. فایل محیطی بسازید:
 
 ```bash
 cp .env.example .env
-docker compose up -d --build
 ```
 
-- **سایت و فرانت‌اند:** `http://localhost`
-- **API بک‌اند:** `http://localhost:4000/api`
-- **اکانت ادمین:** `admin@nava.invite` / `Admin@12345`
-- **اکانت کاربر:** `user@nava.invite` / `User@12345`
+2. مقادیر `POSTGRES_PASSWORD`، `JWT_SECRET` و `LICENSE_SIGNING_SECRET` را با مقادیر تصادفی و مستقل جایگزین کنید. از رمزهای نمونه استفاده نکنید.
+
+3. اعتبارسنجی و اجرا:
+
+```bash
+docker compose config
+docker compose up -d --build
+docker compose logs -f backend
+```
+
+وب‌سایت روی `http://localhost:8084` منتشر می‌شود. API از مسیر هم‌مبدأ `/api` در دسترس است. Backend و PostgreSQL پورت عمومی میزبان ندارند و فقط در شبکه داخلی Compose هستند.
+
+در اولین راه‌اندازی دیتابیس خالی، Backend از `prisma db push` برای همگام‌سازی schema استفاده می‌کند. برای دیتابیس دارای داده، پیش از هر تغییر schema نسخه پشتیبان تهیه و تغییرات را جداگانه بررسی کنید. از `--accept-data-loss` در محیط عملیاتی استفاده نکنید.
+
+## اجرای دستی Backend
+
+```bash
+cd backend
+npm install
+npx prisma generate
+```
+
+مقادیر `DATABASE_URL` و `JWT_SECRET` را در محیط اجرا تنظیم کنید. در Production، مقدار JWT_SECRET باید حداقل ۳۲ کاراکتر تصادفی باشد.
+
+```bash
+npx prisma db push
+npm start
+```
+
+## داده‌های نمونه
+
+`npm run seed:demo` فقط برای محیط توسعه و دیتابیس آزمایشی است. Seed شامل حساب‌های نمایشی و داده‌های نمونه است؛ اجرای آن در Production مسدود شده است.
+
+## سلامت سرویس
+
+`GET /api/health` وضعیت پاسخ‌گویی API را برمی‌گرداند.
+
+## نکات امنیتی و محدودیت‌های فعلی
+
+- فایل `.env` را commit نکنید.
+- رمز دیتابیس، JWT و کلیدهای امضا باید مستقل و تصادفی باشند.
+- Backend و PostgreSQL نباید مستقیماً روی اینترنت منتشر شوند.
+- در مخزن فعلی پوشه Prisma migrations وجود ندارد؛ برای چرخه انتشار schema در Production باید migrationهای بازبینی‌شده اضافه شوند.
