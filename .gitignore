@@ -1,0 +1,73 @@
+# ==========================================
+# Nava Invite - Full-stack project
+# ==========================================
+
+# Environment files / secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+vendor/
+**/vendor/
+
+# Build output
+dist/
+**/dist/
+build/
+**/build/
+.next/
+coverage/
+
+# Runtime uploads and generated user data
+backend/uploads/
+backend/storage/
+backend/public/uploads/
+frontend/uploads/
+uploads/
+storage/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+.cache/
+.npm/
+.pnpm-store/
+
+# Prisma generated client (generated during install/build)
+backend/node_modules/.prisma/
+backend/node_modules/@prisma/
+
+# Database files / local dumps
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+*.bak
+
+# Docker local overrides and environment files
+docker-compose.override.yml
+.env.docker
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Test / debug artifacts
+.nyc_output/
+playwright-report/
+test-results/

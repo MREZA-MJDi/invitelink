@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum LicenseStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  phone        String?
+  passwordHash String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  invitations  Invitation[]
+  licenses     License[]
+  transactions Transaction[]
+}
+
+model Template {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  name          String
+  occasion      String
+  occasionLabel String
+  style         String
+  colorTag      String
+  badge         String?
+  popularity    Int          @default(90)
+  description   String?
+  coverUrl      String?
+  priceToman    Int          @default(0)
+  isFeatured    Boolean      @default(false)
+  isActive      Boolean      @default(true)
+  configJson    Json
+  createdAt     DateTime     @default(now())
+  invitations   Invitation[]
+}
+
+model Invitation {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  userId        String
+  templateId    String?
+  status        String    @default("draft")
+  views         Int       @default(0)
+  occasion      String
+  occasionLabel String
+  title         String
+  subtitle      String?
+  hosts         String?
+  bodyText      String
+  dateText      String
+  timeText      String
+  targetDateISO String?
+  venueName     String
+  venueAddress  String
+  extraInfo     String?
+  coverUrl      String
+  galleryJson   Json
+  styleJson     Json
+  sectionsJson  Json
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template      Template? @relation(fields: [templateId], references: [id])
+  rsvps         Rsvp[]
+}
+
+model Rsvp {
+  id           String     @id @default(cuid())
+  invitationId String
+  guestName    String
+  status       String
+  guestsCount  Int        @default(1)
+  message      String?
+  createdAt    DateTime   @default(now())
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+}
+
+model License {
+  id         String        @id @default(cuid())
+  key        String        @unique
+  planName   String
+  status     LicenseStatus @default(ACTIVE)
+  maxEvents  Int           @default(3)
+  userId     String?
+  expiresAt  DateTime?
+  createdAt  DateTime      @default(now())
+  user       User?         @relation(fields: [userId], references: [id])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  reference   String   @unique
+  amountToman Int
+  channel     String
+  status      String   @default("PAID")
+  description String
+  userId      String?
+  createdAt   DateTime @default(now())
+  user        User?    @relation(fields: [userId], references: [id])
+}
+
+model SiteSetting {
+  key       String   @id
+  valueJson Json
+  updatedAt DateTime @updatedAt
+}

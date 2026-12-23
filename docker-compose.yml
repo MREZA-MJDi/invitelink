@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nava_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nava}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nava_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-nava_invite}
+    ports:
+      - "5432:5432"
+    volumes:
+      - nava_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nava} -d ${POSTGRES_DB:-nava_invite}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nava_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nava}:${POSTGRES_PASSWORD:-nava_secret_2026}@postgres:5432/${POSTGRES_DB:-nava_invite}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change_this_jwt_secret_in_production}
+      LICENSE_SIGNING_SECRET: ${LICENSE_SIGNING_SECRET:-change_this_license_secret_in_production}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "npx prisma migrate deploy || npx prisma db push --accept-data-loss && node prisma/seed.js && node src/server.js"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nava_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  nava_pgdata:
