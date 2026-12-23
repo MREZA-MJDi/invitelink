@@ -1,54 +1,40 @@
-version: "3.9"
-
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: nava_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-nava}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nava_secret_2026}
-      POSTGRES_DB: ${POSTGRES_DB:-nava_invite}
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
     volumes:
       - nava_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nava} -d ${POSTGRES_DB:-nava_invite}"]
+      test: ["CMD-SHELL", "pg_isready -U nava -d nava_invite"]
       interval: 5s
       timeout: 5s
       retries: 10
-
+    networks: [nava_internal]
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: nava_backend
+    build: { context: ./backend, dockerfile: Dockerfile }
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      HOST: 0.0.0.0
       PORT: 4000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-nava}:${POSTGRES_PASSWORD:-nava_secret_2026}@postgres:5432/${POSTGRES_DB:-nava_invite}?schema=public
-      JWT_SECRET: ${JWT_SECRET:-change_this_jwt_secret_in_production}
-      LICENSE_SIGNING_SECRET: ${LICENSE_SIGNING_SECRET:-change_this_license_secret_in_production}
-    ports:
-      - "4000:4000"
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      LICENSE_SIGNING_SECRET: ${LICENSE_SIGNING_SECRET:?Set LICENSE_SIGNING_SECRET in .env}
     depends_on:
-      postgres:
-        condition: service_healthy
-    command: >
-      sh -c "npx prisma migrate deploy || npx prisma db push --accept-data-loss && node prisma/seed.js && node src/server.js"
-
+      postgres: { condition: service_healthy }
+    command: sh -c "npx prisma db push && node src/server.js"
+    networks: [nava_internal]
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: nava_frontend
+    build: { context: ./frontend, dockerfile: Dockerfile }
     restart: unless-stopped
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
-
+    ports: ["8084:80"]
+    depends_on: [backend]
+    networks: [nava_internal]
+networks:
+  nava_internal: { driver: bridge }
 volumes:
   nava_pgdata:
