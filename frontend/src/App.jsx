@@ -122,6 +122,8 @@ export default function App() {
   const handleUseTemplate = async (template) => {
     const draftPayload = {
       templateId: template.id,
+      templateName: template.name,
+      templateStyle: template.style,
       status: 'draft',
       occasion: template.occasion,
       occasionLabel: template.occasionLabel,
