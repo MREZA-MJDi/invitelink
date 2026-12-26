@@ -510,6 +510,7 @@ export default function App() {
                     coverUrl: previewTemplateModal.coverUrl,
                     galleryUrls: [previewTemplateModal.coverUrl],
                     style: {
+                      templateSlug: previewTemplateModal.id,
                       bgColor: previewTemplateModal.previewBg,
                       primaryColor: previewTemplateModal.primaryColor,
                       accentColor: previewTemplateModal.accentColor,
