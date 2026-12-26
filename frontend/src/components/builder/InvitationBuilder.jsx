@@ -90,7 +90,7 @@ export default function InvitationBuilder({
   };
 
   return (
-    <div className="min-h-[calc(100vh-100px)] flex flex-col bg-[#F4F3EF]">
+    <div className="nava-studio-shell min-h-[calc(100vh-100px)] flex flex-col bg-[#F4F3EF]">
       {/* Builder Toolbar */}
       <div className="bg-white border-b border-stone-200 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-30">
         <div className="flex items-center gap-2.5">
