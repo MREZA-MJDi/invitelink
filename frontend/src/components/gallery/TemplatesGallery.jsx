@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Search, RotateCcw } from 'lucide-react';
 import { OCCASIONS, TEMPLATES_DATA } from '../../data/presets';
+import { PREMIUM_TEMPLATES } from '../../data/premiumTemplates';
+
+const ALL_TEMPLATES = [...PREMIUM_TEMPLATES, ...TEMPLATES_DATA];
 
 export default function TemplatesGallery({
   selectedOccasionFilter,
@@ -25,7 +28,7 @@ export default function TemplatesGallery({
   ];
 
   const filteredTemplates = useMemo(() => {
-    return TEMPLATES_DATA.filter((tpl) => {
+    return ALL_TEMPLATES.filter((tpl) => {
       if (selectedOccasionFilter !== 'all' && tpl.occasion !== selectedOccasionFilter) return false;
       if (styleFilter !== 'all' && tpl.style !== styleFilter) return false;
       if (colorFilter !== 'all' && tpl.colorTag !== colorFilter) return false;
@@ -49,12 +52,12 @@ export default function TemplatesGallery({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-9 nava-template-market">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-stone-900">گالری قالب‌های دعوت‌نامه</h1>
           <p className="text-sm text-stone-600 mt-1.5">
-            ۱۰ قالب با طراحی کاملاً متمایز — روی هر قالب کلیک کنید تا پیش‌نمایش زنده را ببینید.
+            ۲۲ قالب با طراحی و تجربه‌های بصری متمایز — روی هر قالب کلیک کنید تا پیش‌نمایش زنده را ببینید.
           </p>
         </div>
 
@@ -70,7 +73,7 @@ export default function TemplatesGallery({
         </div>
       </div>
 
-      <div className="bg-white border border-stone-200 rounded-3xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white/90 backdrop-blur border border-stone-200 rounded-[28px] p-4 sm:p-5 space-y-4 shadow-[0_18px_60px_-36px_rgba(20,30,40,.28)]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-[11px] font-bold text-stone-500 mb-1.5">فیلتر بر اساس مناسبت</label>
