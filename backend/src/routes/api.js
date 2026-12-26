@@ -244,11 +244,18 @@ router.post('/invitations', requireAuth, async (req, res) => {
   const exists = await prisma.invitation.findUnique({ where: { slug: baseSlug } });
   const slug = exists ? `${baseSlug}-${crypto.randomBytes(2).toString('hex')}` : baseSlug;
 
+  const selectedTemplate = d.templateId
+    ? await prisma.template.findFirst({
+        where: { OR: [{ id: String(d.templateId) }, { slug: String(d.templateId) }] },
+        select: { id: true },
+      })
+    : null;
+
   const inv = await prisma.invitation.create({
     data: {
       slug,
       userId: req.user.id,
-      templateId: d.templateId || null,
+      templateId: selectedTemplate?.id || null,
       status: d.status || 'draft',
       occasion: d.occasion || 'wedding',
       occasionLabel: d.occasionLabel || 'عروسی',
