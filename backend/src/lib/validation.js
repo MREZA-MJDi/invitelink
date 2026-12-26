@@ -31,8 +31,10 @@ function validateInvitationPayload(d, { partial = false } = {}) {
       (typeof d.templateId !== 'string' || !/^(nava-[a-z0-9-]+|[a-z0-9]{20,30})$/.test(d.templateId))) {
     return 'شناسه قالب معتبر نیست';
   }
+  const safeAsset = (url) => typeof url === 'string' && url.length <= 2048 && (/^https:\/\//i.test(url) || /^\/(?!\/)/.test(url));
+  if (d.coverUrl !== undefined && d.coverUrl !== '' && !safeAsset(d.coverUrl)) return 'نشانی تصویر جلد معتبر نیست';
   if (d.galleryUrls !== undefined && (!Array.isArray(d.galleryUrls) || d.galleryUrls.length > MAX_GALLERY_ITEMS ||
-      d.galleryUrls.some((url) => typeof url !== 'string' || url.length > 2048))) {
+      d.galleryUrls.some((url) => !safeAsset(url)))) {
     return 'گالری تصاویر معتبر نیست';
   }
   if (d.style !== undefined && !isPlainObject(d.style)) return 'تنظیمات ظاهری معتبر نیست';
