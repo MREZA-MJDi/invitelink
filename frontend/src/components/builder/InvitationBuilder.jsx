@@ -217,7 +217,7 @@ export default function InvitationBuilder({
                   inputMode="numeric"
                   maxLength={4}
                   value={invitation.style?.unlockPin || ''}
-                  onChange={(e) => updateStyle('unlockPin', e.target.value.replace(/\\D/g, '').slice(0, 4))}
+                  onChange={(e) => updateStyle('unlockPin', e.target.value.replace(/\D/g, '').slice(0, 4))}
                   placeholder="مثلاً ۲۴۸۶"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900"
                 />
