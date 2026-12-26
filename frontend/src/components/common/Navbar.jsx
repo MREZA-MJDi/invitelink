@@ -26,7 +26,7 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80">
+    <header className="nava-topbar sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80">
       {/* Top Status Strip */}
       <div className="bg-stone-900 text-stone-200 text-[11px] py-1.5 px-4 text-center flex items-center justify-center gap-2">
         <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
