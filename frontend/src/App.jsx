@@ -140,6 +140,7 @@ export default function App() {
       coverUrl: template.coverUrl,
       galleryUrls: [template.coverUrl],
       style: {
+        templateSlug: template.id,
         bgColor: template.previewBg,
         primaryColor: template.primaryColor,
         accentColor: template.accentColor,
