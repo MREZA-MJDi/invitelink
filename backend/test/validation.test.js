@@ -18,6 +18,14 @@ test('rejects template ID mismatch between persisted and rendered template', () 
   assert.match(validateInvitationPayload({ ...valid, templateId: 'nava-bit-love-mail' }), /شناسه قالب/);
 });
 
+test('rejects unknown persisted template IDs', () => {
+  assert.match(validateInvitationPayload({ ...valid, templateId: 'nava-not-real' }), /شناسه قالب/);
+});
+
+test('rejects unsafe image URL schemes', () => {
+  assert.match(validateInvitationPayload({ ...valid, coverUrl: 'javascript:alert(1)' }), /تصویر جلد/);
+});
+
 test('rejects unknown premium template slugs', () => {
   assert.match(validateInvitationPayload({ ...valid, style: { templateSlug: 'nava-unknown' } }), /شناسه قالب/);
 });
