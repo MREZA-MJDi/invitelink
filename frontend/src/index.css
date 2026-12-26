@@ -200,7 +200,7 @@ button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
 }
 .nava-studio-shell .bg-stone-50,
 .nava-studio-shell .bg-stone-100,
-.nava-studio-shell .bg-\\[\\#F4F3EF\\] {
+.nava-studio-shell [class~="bg-[#F4F3EF]"] {
   background:#f1f4f1!important;
   color:var(--studio-ink)!important;
 }
