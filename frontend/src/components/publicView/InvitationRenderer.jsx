@@ -466,6 +466,7 @@ export default function InvitationRenderer({
           message={bodyText}
           coverUrl={coverUrl}
           galleryUrls={galleryUrls}
+          unlockPin={style.unlockPin || ''}
         />
       ) : (
         sections.map((sec) => renderSection(sec))
