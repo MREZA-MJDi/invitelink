@@ -63,7 +63,7 @@ export default function LandingPage({
   return (
     <div className="space-y-20 sm:space-y-24 pb-24">
       {/* 1. HERO SECTION */}
-      <section className="relative pt-8 sm:pt-14 lg:pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section data-nava-reveal className="nava-market-hero relative pt-8 sm:pt-14 lg:pt-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6 text-right">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-bold text-stone-700 shadow-2xs">
