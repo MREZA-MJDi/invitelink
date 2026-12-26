@@ -56,3 +56,42 @@ html, body {
   font-family: var(--font-sans);
   font-feature-settings: "ss02";
 }
+
+
+/* NAVA premium marketplace motion layer */
+.nava-template-market .group {
+  transform: translateZ(0);
+  transition: transform .42s cubic-bezier(.2,.8,.2,1), box-shadow .42s ease, border-color .3s ease;
+}
+.nava-template-market .group:hover {
+  transform: translateY(-7px);
+  border-color: rgba(22,184,170,.42);
+  box-shadow: 0 24px 58px -30px rgba(18,34,42,.34);
+}
+.nava-template-market img[src*="/templates/nava/"] {
+  filter: saturate(1.08) contrast(1.02);
+  transition: transform .8s cubic-bezier(.2,.8,.2,1), filter .5s ease;
+}
+.nava-template-market .group:hover img[src*="/templates/nava/"] {
+  transform: scale(1.075) rotate(-1deg);
+  filter: saturate(1.2) contrast(1.05);
+}
+.nava-template-market button {
+  transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+.nava-template-market button:active { transform: scale(.97); }
+.nava-template-market input:focus-visible,
+.nava-template-market select:focus-visible,
+.nava-template-market button:focus-visible {
+  outline: 3px solid rgba(22,184,170,.35);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nava-template-market *,
+  .nava-template-market *::before,
+  .nava-template-market *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
