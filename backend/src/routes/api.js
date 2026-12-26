@@ -8,6 +8,57 @@ const { requireAuth, requireAdmin, JWT_SECRET } = require('../middleware/auth');
 const prisma = new PrismaClient();
 const router = express.Router();
 
+// Request validation helpers: reject malformed payloads before touching Prisma.
+const ALLOWED_INVITATION_STATUSES = new Set(['draft', 'published']);
+const ALLOWED_RSVP_STATUSES = new Set(['attending', 'declined']);
+const MAX_GALLERY_ITEMS = 12;
+const MAX_TEXT_LENGTH = 5000;
+function textField(value, max = 500, optional = true) {
+  if (value === undefined || value === null) return optional ? '' : null;
+  if (typeof value !== 'string') return null;
+  const clean = value.trim();
+  return clean.length <= max ? clean : null;
+}
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+function validateInvitationPayload(d, { partial = false } = {}) {
+  if (!isPlainObject(d)) return 'ساختار اطلاعات ارسالی معتبر نیست';
+  const fields = {
+    title: 180, subtitle: 300, hosts: 300, bodyText: MAX_TEXT_LENGTH,
+    dateText: 120, timeText: 80, venueName: 180, venueAddress: 500,
+    extraInfo: 1500, coverUrl: 2048, occasion: 60, occasionLabel: 100,
+  };
+  for (const [key, max] of Object.entries(fields)) {
+    if (partial && d[key] === undefined) continue;
+    if (d[key] !== undefined && d[key] !== null && (typeof d[key] !== 'string' || d[key].length > max)) {
+      return `مقدار فیلد ${key} معتبر نیست`;
+    }
+  }
+  if (!partial && !textField(d.title, 180, false)) return 'عنوان دعوت‌نامه الزامی است';
+  if (d.status !== undefined && !ALLOWED_INVITATION_STATUSES.has(d.status)) return 'وضعیت دعوت‌نامه معتبر نیست';
+  if (d.templateId !== undefined && d.templateId !== null &&
+      (typeof d.templateId !== 'string' || !/^(nava-[a-z0-9-]+|[a-z0-9]{20,30})$/.test(d.templateId))) {
+    return 'شناسه قالب معتبر نیست';
+  }
+  if (d.galleryUrls !== undefined && (!Array.isArray(d.galleryUrls) || d.galleryUrls.length > MAX_GALLERY_ITEMS ||
+      d.galleryUrls.some((url) => typeof url !== 'string' || url.length > 2048))) {
+    return 'گالری تصاویر معتبر نیست';
+  }
+  if (d.style !== undefined && !isPlainObject(d.style)) return 'تنظیمات ظاهری معتبر نیست';
+  if (d.sections !== undefined && (!Array.isArray(d.sections) || d.sections.length > 30 ||
+      d.sections.some((section) => !isPlainObject(section) || typeof section.id !== 'string' ||
+      (section.enabled !== undefined && typeof section.enabled !== 'boolean')))) {
+    return 'ساختار بخش‌های دعوت‌نامه معتبر نیست';
+  }
+  if (d.targetDateISO !== undefined && d.targetDateISO !== null &&
+      (typeof d.targetDateISO !== 'string' || Number.isNaN(Date.parse(d.targetDateISO)))) {
+    return 'تاریخ برگزاری معتبر نیست';
+  }
+  return null;
+}
+
+
 // Standard mapper so frontend receives consistent fields
 function serializeInvitation(inv) {
   return {
@@ -44,7 +95,7 @@ function serializeInvitation(inv) {
 router.post('/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body || {};
-    if (!email || !password) {
+    if (typeof email !== 'string' || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.trim()) || typeof password !== 'string' || password.length < 1 || password.length > 128) {
       return res.status(400).json({ success: false, error: 'ایمیل و رمز عبور الزامی است' });
     }
     const user = await prisma.user.findUnique({ where: { email: String(email).trim().toLowerCase() } });
@@ -70,7 +121,7 @@ router.post('/auth/register', async (req, res) => {
   try {
     const { email, password, name, phone } = req.body || {};
     const cleanEmail = String(email || '').trim().toLowerCase();
-    if (!cleanEmail || !password || String(password).length < 6) {
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail) || cleanEmail.length > 254 || typeof password !== 'string' || password.length < 8 || password.length > 128 || (name !== undefined && (typeof name !== 'string' || name.trim().length < 2 || name.length > 100)) || (phone !== undefined && phone !== null && (typeof phone !== 'string' || phone.length > 30))) {
       return res.status(400).json({ success: false, error: 'ایمیل معتبر و رمز عبور حداقل ۶ کاراکتر الزامی است' });
     }
     const existing = await prisma.user.findUnique({ where: { email: cleanEmail } });
@@ -149,7 +200,7 @@ router.get('/public/samples', async (req, res) => {
 });
 
 router.get('/public/invitations/:slug', async (req, res) => {
-  const inv = await prisma.invitation.findUnique({ where: { slug: req.params.slug } });
+  const inv = await prisma.invitation.findFirst({ where: { slug: req.params.slug, status: 'published' } });
   if (!inv) return res.status(404).json({ success: false, error: 'دعوت‌نامه مورد نظر یافت نشد' });
   const updated = await prisma.invitation.update({
     where: { id: inv.id },
@@ -159,10 +210,13 @@ router.get('/public/invitations/:slug', async (req, res) => {
 });
 
 router.post('/public/invitations/:slug/rsvp', async (req, res) => {
-  const inv = await prisma.invitation.findUnique({ where: { slug: req.params.slug } });
+  const inv = await prisma.invitation.findFirst({ where: { slug: req.params.slug, status: 'published' } });
   if (!inv) return res.status(404).json({ success: false, error: 'دعوت‌نامه یافت نشد' });
   const { guestName, status, guestsCount, message } = req.body || {};
-  if (!guestName || !String(guestName).trim()) {
+  if (typeof guestName !== 'string' || !guestName.trim() || guestName.length > 100 ||
+      (status !== undefined && !ALLOWED_RSVP_STATUSES.has(status)) ||
+      (guestsCount !== undefined && (!Number.isInteger(Number(guestsCount)) || Number(guestsCount) < 1 || Number(guestsCount) > 20)) ||
+      (message !== undefined && (typeof message !== 'string' || message.length > 1000))) {
     return res.status(400).json({ success: false, error: 'نام مهمان الزامی است' });
   }
   const rsvp = await prisma.rsvp.create({
@@ -238,6 +292,8 @@ router.get('/invitations', requireAuth, async (req, res) => {
 
 router.post('/invitations', requireAuth, async (req, res) => {
   const d = req.body || {};
+  const validationError = validateInvitationPayload(d);
+  if (validationError) return res.status(400).json({ success: false, error: validationError });
   const baseSlug = (d.slug || `${d.occasion || 'event'}-${crypto.randomBytes(2).toString('hex')}`)
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, '-');
@@ -309,6 +365,8 @@ router.put('/invitations/:id', requireAuth, async (req, res) => {
     return res.status(403).json({ success: false, error: 'شما مجوز ویرایش این دعوت‌نامه را ندارید' });
   }
   const d = req.body || {};
+  const validationError = validateInvitationPayload(d, { partial: true });
+  if (validationError) return res.status(400).json({ success: false, error: validationError });
   const inv = await prisma.invitation.update({
     where: { id: req.params.id },
     data: {
