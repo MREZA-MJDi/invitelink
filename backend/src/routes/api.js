@@ -147,7 +147,7 @@ router.get('/public/samples', async (req, res) => {
     take: 6,
     orderBy: { views: 'desc' },
   });
-  res.json({ success: true, invitations: items.map(serializeInvitation) });
+  res.json({ success: true, invitations: items.map((item) => { const data = serializeInvitation(item); delete data.userId; return data; }) });
 });
 
 router.get('/public/invitations/:slug', async (req, res) => {
@@ -157,7 +157,9 @@ router.get('/public/invitations/:slug', async (req, res) => {
     where: { id: inv.id },
     data: { views: { increment: 1 } },
   });
-  res.json({ success: true, invitation: serializeInvitation(updated) });
+  const publicInvitation = serializeInvitation(updated);
+  delete publicInvitation.userId;
+  res.json({ success: true, invitation: publicInvitation });
 });
 
 router.post('/public/invitations/:slug/rsvp', async (req, res) => {
