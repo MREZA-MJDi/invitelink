@@ -263,7 +263,7 @@ router.post('/invitations', requireAuth, async (req, res) => {
         name: String(d.templateName || d.title || templateSlug).slice(0, 120),
         occasion: String(d.occasion || 'custom'),
         occasionLabel: String(d.occasionLabel || 'اختصاصی'),
-        style: String(d.style?.style || 'مدرن'),
+        style: String(d.templateStyle || 'مدرن'),
         colorTag: 'اختصاصی',
         description: 'قالب انتخاب‌شده از بازارچه نوا',
         coverUrl: String(d.coverUrl || ''),
