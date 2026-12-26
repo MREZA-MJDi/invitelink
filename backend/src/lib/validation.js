@@ -37,7 +37,7 @@ function validateInvitationPayload(d, { partial = false } = {}) {
   }
   if (d.style !== undefined && !isPlainObject(d.style)) return 'تنظیمات ظاهری معتبر نیست';
   if (d.style?.templateSlug !== undefined && (typeof d.style.templateSlug !== 'string' || !/^nava-(secret-heart-pin|bit-love-mail|analog-memory|scratch-ticket|escape-room|retro-cassette|travel-map|hacker-terminal|bloom-garden|three-d-tarot|scrapbook|surprise-wheel)$/.test(d.style.templateSlug))) return 'شناسه قالب انتخاب‌شده معتبر نیست';
-  if (d.style?.unlockPin !== undefined && (typeof d.style.unlockPin !== 'string' || !/^\\d{4}$/.test(d.style.unlockPin))) return 'کد نمایشی باید دقیقاً ۴ رقم باشد';
+  if (d.style?.unlockPin !== undefined && (typeof d.style.unlockPin !== 'string' || !/^\d{4}$/.test(d.style.unlockPin))) return 'کد نمایشی باید دقیقاً ۴ رقم باشد';
   if (d.templateId && d.style?.templateSlug && d.templateId !== d.style.templateSlug) return 'شناسه قالب در اطلاعات ذخیره‌سازی یکسان نیست';
   if (d.sections !== undefined && (!Array.isArray(d.sections) || d.sections.length > 30 ||
       d.sections.some((section) => !isPlainObject(section) || typeof section.id !== 'string' ||
