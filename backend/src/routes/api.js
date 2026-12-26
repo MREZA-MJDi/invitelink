@@ -411,6 +411,12 @@ router.get('/admin/overview', requireAuth, requireAdmin, async (req, res) => {
 
 router.post('/admin/licenses', requireAuth, requireAdmin, async (req, res) => {
   const { planName, maxEvents, daysValid, userEmail } = req.body || {};
+  if ((planName !== undefined && (typeof planName !== 'string' || !planName.trim() || planName.length > 80)) ||
+      (maxEvents !== undefined && (!Number.isInteger(Number(maxEvents)) || Number(maxEvents) < 1 || Number(maxEvents) > 1000)) ||
+      (daysValid !== undefined && (!Number.isInteger(Number(daysValid)) || Number(daysValid) < 1 || Number(daysValid) > 3650)) ||
+      (userEmail !== undefined && userEmail !== '' && (typeof userEmail !== 'string' || userEmail.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(userEmail)))) {
+    return res.status(400).json({ success: false, error: 'اطلاعات صدور لایسنس معتبر نیست' });
+  }
   const key = `NAVA-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   const expiresAt = new Date(Date.now() + (Number(daysValid) || 365) * 86400000);
   let targetUser = null;
@@ -431,6 +437,7 @@ router.post('/admin/licenses', requireAuth, requireAdmin, async (req, res) => {
 });
 
 router.patch('/admin/licenses/:id', requireAuth, requireAdmin, async (req, res) => {
+  if (!['ACTIVE', 'REVOKED', 'EXPIRED'].includes(req.body?.status)) return res.status(400).json({ success: false, error: 'وضعیت لایسنس معتبر نیست' });
   const license = await prisma.license.update({
     where: { id: req.params.id },
     data: { status: req.body.status },
@@ -440,6 +447,9 @@ router.patch('/admin/licenses/:id', requireAuth, requireAdmin, async (req, res) 
 
 router.put('/admin/cms', requireAuth, requireAdmin, async (req, res) => {
   const { key, valueJson } = req.body || {};
+  if ((key !== undefined && (typeof key !== 'string' || !/^[a-z0-9_-]{2,80}$/i.test(key))) || valueJson === undefined || Buffer.byteLength(JSON.stringify(valueJson)) > 50000) {
+    return res.status(400).json({ success: false, error: 'محتوای تنظیمات معتبر نیست' });
+  }
   const setting = await prisma.siteSetting.upsert({
     where: { key: key || 'hero_cms' },
     update: { valueJson },
@@ -449,6 +459,9 @@ router.put('/admin/cms', requireAuth, requireAdmin, async (req, res) => {
 });
 
 router.patch('/admin/templates/:id', requireAuth, requireAdmin, async (req, res) => {
+  if (req.body.isActive !== undefined && typeof req.body.isActive !== 'boolean') return res.status(400).json({ success: false, error: 'وضعیت قالب معتبر نیست' });
+  if (req.body.isFeatured !== undefined && typeof req.body.isFeatured !== 'boolean') return res.status(400).json({ success: false, error: 'وضعیت ویژه‌بودن قالب معتبر نیست' });
+  if (req.body.priceToman !== undefined && (!Number.isInteger(Number(req.body.priceToman)) || Number(req.body.priceToman) < 0 || Number(req.body.priceToman) > 1000000000)) return res.status(400).json({ success: false, error: 'قیمت قالب معتبر نیست' });
   const data = {};
   if (req.body.isActive !== undefined) data.isActive = Boolean(req.body.isActive);
   if (req.body.isFeatured !== undefined) data.isFeatured = Boolean(req.body.isFeatured);
@@ -459,6 +472,12 @@ router.patch('/admin/templates/:id', requireAuth, requireAdmin, async (req, res)
 
 router.post('/admin/transactions', requireAuth, requireAdmin, async (req, res) => {
   const { amountToman, channel, description, status } = req.body || {};
+  if (!Number.isInteger(Number(amountToman)) || Number(amountToman) < 1 || Number(amountToman) > 100000000000 ||
+      (channel !== undefined && (typeof channel !== 'string' || channel.length > 80)) ||
+      (description !== undefined && (typeof description !== 'string' || description.length > 300)) ||
+      (status !== undefined && !['PENDING', 'PAID', 'FAILED'].includes(status))) {
+    return res.status(400).json({ success: false, error: 'اطلاعات تراکنش معتبر نیست' });
+  }
   const reference = `TX-${Date.now().toString().slice(-6)}`;
   const tx = await prisma.transaction.create({
     data: {
