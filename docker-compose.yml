@@ -26,7 +26,7 @@ services:
       LICENSE_SIGNING_SECRET: ${LICENSE_SIGNING_SECRET:?Set LICENSE_SIGNING_SECRET in .env}
     depends_on:
       postgres: { condition: service_healthy }
-    command: sh -c "npx prisma db push && node src/server.js"
+    command: ["node", "src/server.js"]
     networks: [nava_internal]
   frontend:
     build: { context: ./frontend, dockerfile: Dockerfile }
