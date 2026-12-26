@@ -244,11 +244,42 @@ router.post('/invitations', requireAuth, async (req, res) => {
   const exists = await prisma.invitation.findUnique({ where: { slug: baseSlug } });
   const slug = exists ? `${baseSlug}-${crypto.randomBytes(2).toString('hex')}` : baseSlug;
 
+  let selectedTemplate = d.templateId
+    ? await prisma.template.findFirst({
+        where: { OR: [{ id: String(d.templateId) }, { slug: String(d.templateId) }] },
+        select: { id: true },
+      })
+    : null;
+
+  // Static marketplace templates are persisted on first use so every new
+  // invitation has a valid relational template reference.
+  if (!selectedTemplate && /^(nava-|tpl-)[a-z0-9-]+$/.test(String(d.templateId || ''))) {
+    const templateSlug = String(d.templateId);
+    selectedTemplate = await prisma.template.upsert({
+      where: { slug: templateSlug },
+      update: {},
+      create: {
+        slug: templateSlug,
+        name: String(d.templateName || d.title || templateSlug).slice(0, 120),
+        occasion: String(d.occasion || 'custom'),
+        occasionLabel: String(d.occasionLabel || 'اختصاصی'),
+        style: String(d.templateStyle || 'مدرن'),
+        colorTag: 'اختصاصی',
+        description: 'قالب انتخاب‌شده از بازارچه نوا',
+        coverUrl: String(d.coverUrl || ''),
+        priceToman: 0,
+        isActive: true,
+        configJson: d.style || {},
+      },
+      select: { id: true },
+    });
+  }
+
   const inv = await prisma.invitation.create({
     data: {
       slug,
       userId: req.user.id,
-      templateId: d.templateId || null,
+      templateId: selectedTemplate?.id || null,
       status: d.status || 'draft',
       occasion: d.occasion || 'wedding',
       occasionLabel: d.occasionLabel || 'عروسی',

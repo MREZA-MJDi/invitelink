@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Search, RotateCcw } from 'lucide-react';
-import { OCCASIONS, TEMPLATES_DATA } from '../../data/presets';
+import { OCCASIONS } from '../../data/presets';
 import { PREMIUM_TEMPLATES } from '../../data/premiumTemplates';
 
-const ALL_TEMPLATES = [...PREMIUM_TEMPLATES, ...TEMPLATES_DATA];
+const ALL_TEMPLATES = PREMIUM_TEMPLATES;
 
 export default function TemplatesGallery({
   selectedOccasionFilter,
@@ -16,15 +16,13 @@ export default function TemplatesGallery({
   const [sortBy, setSortBy] = useState('popular');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const stylesList = ['all', 'مینیمال', 'لوکس', 'رمانتیک', 'مدرن', 'کلاسیک', 'صمیمی'];
+  const stylesList = ['all', ...new Set(PREMIUM_TEMPLATES.map((tpl) => tpl.style))];
   const colorsList = [
     { id: 'all', label: 'همه', hex: null },
-    { id: 'طلایی', label: 'طلایی', hex: '#C5A059' },
-    { id: 'سفید', label: 'سفید', hex: '#FFFFFF' },
-    { id: 'صورتی', label: 'صورتی', hex: '#D97789' },
-    { id: 'سبز', label: 'سبز', hex: '#4D6149' },
-    { id: 'هلویی', label: 'هلویی', hex: '#C25934' },
-    { id: 'سرمه‌ای', label: 'سرمه‌ای', hex: '#1E293B' },
+    ...Array.from(new Map(PREMIUM_TEMPLATES.map((tpl) => [
+      tpl.colorTag,
+      { id: tpl.colorTag, label: tpl.colorTag, hex: tpl.primaryColor },
+    ])).values()),
   ];
 
   const filteredTemplates = useMemo(() => {
@@ -57,7 +55,7 @@ export default function TemplatesGallery({
         <div>
           <h1 className="text-2xl sm:text-4xl font-black text-stone-900">گالری قالب‌های دعوت‌نامه</h1>
           <p className="text-sm text-stone-600 mt-1.5">
-            ۲۲ قالب با طراحی و تجربه‌های بصری متمایز — روی هر قالب کلیک کنید تا پیش‌نمایش زنده را ببینید.
+            ۱۲ قالب اختصاصی با طراحی و تجربه‌های بصری متمایز — روی هر قالب کلیک کنید تا پیش‌نمایش زنده را ببینید.
           </p>
         </div>
 
