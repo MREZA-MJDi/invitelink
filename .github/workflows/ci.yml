@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'chore/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate backend dependencies and Prisma schema
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://nava:nava_password@localhost:5432/nava_invite
+        run: |
+          npm install
+          npx prisma validate
+          node --check src/server.js
+          node --check src/routes/api.js
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build

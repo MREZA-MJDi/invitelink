@@ -1,3 +1,7 @@
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('Demo seed is disabled in production.');
+}
+
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
