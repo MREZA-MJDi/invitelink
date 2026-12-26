@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { AtelierAmbientOrbs, useAtelierMotion } from './components/MotionStage';
+import React, { useState, useEffect, useMemo } from 'react';
+import { AtelierAmbientOrbs } from './components/MotionStage';
 import {
   Sparkles, X, Smartphone, Monitor, Check, Edit3, ExternalLink,
   Copy, CheckCircle2
@@ -16,8 +16,6 @@ import { OCCASIONS, REAL_SAMPLES, DEFAULT_SECTIONS } from './data/presets';
 import { api, getToken, setToken } from './api/client';
 
 export default function App() {
-  const appMotionRef = useRef(null);
-  useAtelierMotion(appMotionRef, []);
   const [activePage, setActivePage] = useState('home'); // home | templates | builder | public | dashboard | admin
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem('nava_user') || 'null'); } catch { return null; }
@@ -259,7 +257,7 @@ export default function App() {
   };
 
   return (
-    <div ref={appMotionRef} dir="rtl" className="nava-app min-h-screen bg-[#FAF9F6] text-[#1C1917] selection:bg-amber-200 selection:text-stone-900">
+    <div dir="rtl" className="nava-app min-h-screen bg-[#FAF9F6] text-[#1C1917] selection:bg-amber-200 selection:text-stone-900">
       {activePage !== 'public' && <AtelierAmbientOrbs />}
       {activePage !== 'public' && (
         <Navbar
