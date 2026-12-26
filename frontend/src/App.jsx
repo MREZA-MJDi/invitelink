@@ -139,6 +139,7 @@ export default function App() {
       galleryUrls: [template.coverUrl],
       style: {
         templateSlug: template.id,
+        unlockPin: '',
         bgColor: template.previewBg,
         primaryColor: template.primaryColor,
         accentColor: template.accentColor,
