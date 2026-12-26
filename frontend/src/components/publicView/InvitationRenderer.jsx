@@ -4,6 +4,7 @@ import {
   CheckCircle2, Compass, X
 } from 'lucide-react';
 import { FONT_OPTIONS, DEFAULT_SECTIONS } from '../../data/presets';
+import PremiumTemplateExperience from '../PremiumTemplateExperience';
 
 const LiveCountdown = ({ targetDateISO, primaryColor, accentColor, textColor }) => {
   const [timeLeft, setTimeLeft] = useState({ days: 14, hours: 8, minutes: 42, seconds: 19 });
@@ -457,6 +458,16 @@ export default function InvitationRenderer({
       }}
       className={`w-full max-w-2xl mx-auto px-5 py-8 sm:px-10 sm:py-12 text-center space-y-7 transition-all duration-300 ${getCardBorderClass()}`}
     >
+      {style.templateSlug && (
+        <PremiumTemplateExperience
+          templateSlug={style.templateSlug}
+          title={title}
+          subtitle={subtitle}
+          message={bodyText}
+          coverUrl={coverUrl}
+          galleryUrls={galleryUrls}
+        />
+      )}
       {sections.map((sec) => renderSection(sec))}
 
       <div className="pt-6 border-t border-current/10 text-[11px] opacity-55 flex items-center justify-center gap-1.5">
