@@ -27,8 +27,9 @@ function validateInvitationPayload(d, { partial = false } = {}) {
   }
   if (!partial && !textField(d.title, 180, false)) return 'عنوان دعوت‌نامه الزامی است';
   if (d.status !== undefined && !ALLOWED_INVITATION_STATUSES.has(d.status)) return 'وضعیت دعوت‌نامه معتبر نیست';
+  const knownTemplateIds = new Set(['nava-secret-heart-pin','nava-bit-love-mail','nava-analog-memory','nava-scratch-ticket','nava-escape-room','nava-retro-cassette','nava-travel-map','nava-hacker-terminal','nava-bloom-garden','nava-three-d-tarot','nava-scrapbook','nava-surprise-wheel']);
   if (d.templateId !== undefined && d.templateId !== null &&
-      (typeof d.templateId !== 'string' || !/^(nava-[a-z0-9-]+|[a-z0-9]{20,30})$/.test(d.templateId))) {
+      (typeof d.templateId !== 'string' || !(knownTemplateIds.has(d.templateId) || /^[a-z0-9]{20,30}$/.test(d.templateId)))) {
     return 'شناسه قالب معتبر نیست';
   }
   const safeAsset = (url) => typeof url === 'string' && url.length <= 2048 && (/^https:\/\//i.test(url) || /^\/(?!\/)/.test(url));
