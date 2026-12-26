@@ -173,33 +173,69 @@ button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .nava-template-market .group button:first-child { background:linear-gradient(110deg,#087f78,#13b5a5)!important; box-shadow:0 8px 20px rgba(18,169,155,.16); }
 .nava-template-market .group button:first-child:hover { box-shadow:0 12px 26px rgba(18,169,155,.25); }
 
+/* NAVA Studio — readable pearl workspace with explicit contrast */
 .nava-studio-shell {
+  --studio-bg: #f3f5f2;
+  --studio-surface: #fffefa;
+  --studio-panel: #ffffff;
+  --studio-ink: #202b35;
+  --studio-muted: #65717a;
+  --studio-rule: rgba(32,43,53,.12);
   background:
-    radial-gradient(ellipse at 80% 0%,rgba(18,169,155,.12),transparent 48%),
-    radial-gradient(ellipse at 12% 100%,rgba(217,155,114,.10),transparent 45%),
+    radial-gradient(ellipse at 82% 0%,rgba(18,169,155,.10),transparent 48%),
+    radial-gradient(ellipse at 10% 100%,rgba(217,155,114,.10),transparent 45%),
     var(--studio-bg)!important;
-  color:#f7f5ef!important;
+  color:var(--studio-ink)!important;
 }
 .nava-studio-shell > div:first-child {
-  background:rgba(23,29,37,.94)!important; border-color:var(--studio-rule)!important;
-  color:#f7f5ef!important; backdrop-filter:blur(18px);
+  background:rgba(255,254,250,.94)!important;
+  border-color:var(--studio-rule)!important;
+  color:var(--studio-ink)!important;
+  backdrop-filter:blur(18px);
 }
-.nava-studio-shell .bg-white { background:var(--studio-surface)!important; color:#f7f5ef!important; border-color:var(--studio-rule)!important; }
+.nava-studio-shell .bg-white {
+  background:var(--studio-surface)!important;
+  color:var(--studio-ink)!important;
+  border-color:var(--studio-rule)!important;
+}
 .nava-studio-shell .bg-stone-50,
 .nava-studio-shell .bg-stone-100,
-.nava-studio-shell .bg-\[\#F4F3EF\] { background:#1b2530!important; color:#f7f5ef!important; }
+.nava-studio-shell .bg-\\[\\#F4F3EF\\] {
+  background:#f1f4f1!important;
+  color:var(--studio-ink)!important;
+}
 .nava-studio-shell .text-stone-900,
-.nava-studio-shell .text-stone-800 { color:#f7f5ef!important; }
-.nava-studio-shell .text-stone-700,
+.nava-studio-shell .text-stone-800 { color:var(--studio-ink)!important; }
+.nava-studio-shell .text-stone-700 { color:#34434a!important; }
 .nava-studio-shell .text-stone-600,
-.nava-studio-shell .text-stone-500 { color:#b8c5c9!important; }
+.nava-studio-shell .text-stone-500 { color:var(--studio-muted)!important; }
 .nava-studio-shell .border-stone-100,
 .nava-studio-shell .border-stone-200,
 .nava-studio-shell .border-stone-300 { border-color:var(--studio-rule)!important; }
 .nava-studio-shell input,
 .nava-studio-shell textarea,
-.nava-studio-shell select { background:#111820!important; color:#f7f5ef!important; border-color:var(--studio-rule)!important; }
-.nava-studio-shell button[class*="bg-stone-900"] { background:linear-gradient(110deg,#087f78,#13b5a5)!important; color:#fff!important; }
+.nava-studio-shell select {
+  background:#fff!important;
+  color:#202b35!important;
+  border-color:rgba(32,43,53,.18)!important;
+  caret-color:var(--nava-teal-deep);
+}
+.nava-studio-shell input::placeholder,
+.nava-studio-shell textarea::placeholder { color:#8a969a!important; opacity:1; }
+.nava-studio-shell input:focus,
+.nava-studio-shell textarea:focus,
+.nava-studio-shell select:focus {
+  outline:none;
+  border-color:var(--nava-teal)!important;
+  box-shadow:0 0 0 3px rgba(18,169,155,.13);
+}
+.nava-studio-shell button[class*="bg-stone-900"] {
+  background:linear-gradient(110deg,#087f78,#13b5a5)!important;
+  color:#fff!important;
+}
+.nava-studio-shell button:disabled { cursor:not-allowed; opacity:.48; }
+.nava-studio-shell main { color:var(--studio-ink); }
+.nava-studio-shell main .bg-stone-900 { color:#fff!important; }
 
 .nava-dashboard > .grid > div,
 .nava-admin > .grid > div,
