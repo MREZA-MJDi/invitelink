@@ -458,7 +458,7 @@ export default function InvitationRenderer({
       }}
       className={`w-full max-w-2xl mx-auto px-5 py-8 sm:px-10 sm:py-12 text-center space-y-7 transition-all duration-300 ${getCardBorderClass()}`}
     >
-      {style.templateSlug && (
+      {style.templateSlug ? (
         <PremiumTemplateExperience
           templateSlug={style.templateSlug}
           title={title}
@@ -466,9 +466,11 @@ export default function InvitationRenderer({
           message={bodyText}
           coverUrl={coverUrl}
           galleryUrls={galleryUrls}
+          unlockPin={style.unlockPin || ''}
         />
+      ) : (
+        sections.map((sec) => renderSection(sec))
       )}
-      {sections.map((sec) => renderSection(sec))}
 
       <div className="pt-6 border-t border-current/10 text-[11px] opacity-55 flex items-center justify-center gap-1.5">
         <Sparkles className="w-3 h-3" />

@@ -23,8 +23,10 @@ jobs:
           npx prisma validate
           node --check src/server.js
           node --check src/routes/api.js
+          npm test
       - name: Build frontend
         working-directory: frontend
         run: |
           npm install
+          npm run test:templates
           npm run build

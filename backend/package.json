@@ -10,7 +10,8 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "seed:demo": "node prisma/seed.js",
-    "seed:premium": "node prisma/seed-premium.js"
+    "seed:premium": "node prisma/seed-premium.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

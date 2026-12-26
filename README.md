@@ -34,7 +34,7 @@ docker compose logs -f backend
 
 وب‌سایت روی `http://localhost:8084` منتشر می‌شود. API از مسیر هم‌مبدأ `/api` در دسترس است. Backend و PostgreSQL پورت عمومی میزبان ندارند و فقط در شبکه داخلی Compose هستند.
 
-در اولین راه‌اندازی دیتابیس خالی، Backend از `prisma db push` برای همگام‌سازی schema استفاده می‌کند. برای دیتابیس دارای داده، پیش از هر تغییر schema نسخه پشتیبان تهیه و تغییرات را جداگانه بررسی کنید. از `--accept-data-loss` در محیط عملیاتی استفاده نکنید.
+در مخزن فعلی هنوز Prisma migrationهای versioned وجود ندارد. برای Production موجود، چرخه مهاجرت کامل نشده است: ابتدا باید migration اولیه و baseline متناسب با schema واقعی دیتابیس تهیه و روی clone دیتابیس تست شود؛ تا آن زمان از اجرای خودکار `db push` یا هر دستور تغییر schema در startup خودداری کنید. هرگز `--accept-data-loss` را در Production اجرا نکنید.
 
 ## اجرای دستی Backend
 
@@ -47,6 +47,7 @@ npx prisma generate
 مقادیر `DATABASE_URL` و `JWT_SECRET` را در محیط اجرا تنظیم کنید. در Production، مقدار JWT_SECRET باید حداقل ۳۲ کاراکتر تصادفی باشد.
 
 ```bash
+# فقط برای دیتابیس خالی/محیط توسعه:
 npx prisma db push
 npm start
 ```

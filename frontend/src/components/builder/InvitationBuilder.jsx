@@ -209,6 +209,22 @@ export default function InvitationBuilder({
           </div>
 
           <div className="p-5 space-y-6 overflow-y-auto lg:max-h-[calc(100vh-210px)]">
+            {activeTab === 'content' && invitation.style?.templateSlug === 'nava-secret-heart-pin' && (
+              <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-2">
+                <label className="block text-xs font-bold text-slate-700">کد نمایشی قلب (۴ رقم)</label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={invitation.style?.unlockPin || ''}
+                  onChange={(e) => updateStyle('unlockPin', e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  placeholder="مثلاً ۲۴۸۶"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900"
+                />
+                <p className="text-[11px] leading-5 text-slate-600">این کد صرفاً قفل تعاملی نمایشی است و به‌عنوان حفاظت امنیتی اطلاعات محسوب نمی‌شود.</p>
+              </div>
+            )}
+
             {activeTab === 'content' && (
               <div className="space-y-4">
                 <h3 className="text-xs font-black text-stone-900 flex items-center gap-1.5">
