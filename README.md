@@ -1,68 +1,29 @@
-# Nava Invite
+# NAVA — Gift & Invite
 
-پلتفرم ساخت و انتشار دعوت‌نامه آنلاین با رابط React، API مبتنی بر Express و پایگاه داده PostgreSQL از طریق Prisma.
+NAVA is a React + Vite frontend with an Express API and PostgreSQL backend.
 
-## اجزای پروژه
+## Frontend update
 
-- `frontend/`: رابط React و Vite؛ فونت‌های ایران‌یکان به‌صورت local در `public/fonts`.
-- `backend/`: REST API، احراز هویت JWT و دسترسی داده با Prisma.
-- `docker-compose.yml`: اجرای مستقل سرویس‌ها در شبکه داخلی Docker.
+The homepage has been rebuilt around the editorial ivory / watercolor / teal direction:
+- Full-height hero with the NAVA brand and liquid-glass inspired artwork.
+- Gallery showcase immediately after the hero.
+- Trust section, product roadmap, order process, custom-design inquiry, FAQ and footer.
+- Standalone `/gallery` page with category filters and preview modal.
+- Exactly three initial catalog designs. Smart invitation links and gift links are marked as coming soon and are not orderable.
 
-## پیش‌نیازها
+The previous frontend component skeleton has been replaced. The Express backend, Prisma schema, Docker setup, Nginx API proxy and local IranYekanX font assets are retained.
 
-- Node.js 20 یا بالاتر
-- PostgreSQL 16
-- Docker Engine و Docker Compose Plugin (برای اجرای Compose)
-
-## راه‌اندازی با Docker Compose
-
-1. فایل محیطی بسازید:
+## Run
 
 ```bash
-cp .env.example .env
-```
-
-2. مقادیر `POSTGRES_PASSWORD`، `JWT_SECRET` و `LICENSE_SIGNING_SECRET` را با مقادیر تصادفی و مستقل جایگزین کنید. از رمزهای نمونه استفاده نکنید.
-
-3. اعتبارسنجی و اجرا:
-
-```bash
-docker compose config
-docker compose up -d --build
-docker compose logs -f backend
-```
-
-وب‌سایت روی `http://localhost:8084` منتشر می‌شود. API از مسیر هم‌مبدأ `/api` در دسترس است. Backend و PostgreSQL پورت عمومی میزبان ندارند و فقط در شبکه داخلی Compose هستند.
-
-در مخزن فعلی هنوز Prisma migrationهای versioned وجود ندارد. برای Production موجود، چرخه مهاجرت کامل نشده است: ابتدا باید migration اولیه و baseline متناسب با schema واقعی دیتابیس تهیه و روی clone دیتابیس تست شود؛ تا آن زمان از اجرای خودکار `db push` یا هر دستور تغییر schema در startup خودداری کنید. هرگز `--accept-data-loss` را در Production اجرا نکنید.
-
-## اجرای دستی Backend
-
-```bash
-cd backend
+cd frontend
 npm install
-npx prisma generate
+npm run dev
+npm run build
 ```
 
-مقادیر `DATABASE_URL` و `JWT_SECRET` را در محیط اجرا تنظیم کنید. در Production، مقدار JWT_SECRET باید حداقل ۳۲ کاراکتر تصادفی باشد.
+The frontend requests templates from `/api/templates`; if the API is unavailable or has no active records, it uses the three local presentation records. The custom-design form is presentation-only until the corresponding Express endpoint is implemented.
 
-```bash
-# فقط برای دیتابیس خالی/محیط توسعه:
-npx prisma db push
-npm start
-```
+## Backend
 
-## داده‌های نمونه
-
-`npm run seed:demo` فقط برای محیط توسعه و دیتابیس آزمایشی است. Seed شامل حساب‌های نمایشی و داده‌های نمونه است؛ اجرای آن در Production مسدود شده است.
-
-## سلامت سرویس
-
-`GET /api/health` وضعیت پاسخ‌گویی API را برمی‌گرداند.
-
-## نکات امنیتی و محدودیت‌های فعلی
-
-- فایل `.env` را commit نکنید.
-- رمز دیتابیس، JWT و کلیدهای امضا باید مستقل و تصادفی باشند.
-- Backend و PostgreSQL نباید مستقیماً روی اینترنت منتشر شوند.
-- در مخزن فعلی پوشه Prisma migrations وجود ندارد؛ برای چرخه انتشار schema در Production باید migrationهای بازبینی‌شده اضافه شوند.
+The existing Express + Prisma backend is retained unchanged in this frontend-focused revision.
