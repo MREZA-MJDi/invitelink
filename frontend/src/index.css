@@ -262,3 +262,18 @@ button { cursor:pointer; -webkit-tap-highlight-color:transparent; }
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* NAVA landing Hero — use the supplied Milky Way image without changing Hero content */
+.nava-market-hero {
+  background:
+    linear-gradient(90deg, rgba(7, 15, 25, .78) 0%, rgba(7, 15, 25, .46) 52%, rgba(7, 15, 25, .22) 100%),
+    url('/images/nava-hero-milky-way.jpg') center 48% / cover no-repeat !important;
+  border-color: rgba(255,255,255,.16) !important;
+}
+.nava-market-hero h1,
+.nava-market-hero p,
+.nava-market-hero .text-stone-500,
+.nava-market-hero .text-stone-600 {
+  color: #fff !important;
+}
